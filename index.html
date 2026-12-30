@@ -4,569 +4,820 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Para Luna</title>
-    <!-- Tailwind CSS para utilidades responsivas -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuentes elegantes con fallback seguro -->
+    <!-- Fuente serif elegante para el saludo y los mensajes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --font-serif: 'Cormorant Garamond', Georgia, serif;
-            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        /* =====================================================================
+           BASE Y LAYOUT ESTRICTO (MOBILE-FIRST)
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
         html, body {
+            width: 100%;
+            height: 100%;
             margin: 0;
             padding: 0;
-            width: 100%;
-            height: 100dvh;
             overflow: hidden;
-            background: #030d0c;
-            font-family: var(--font-sans);
+            background: #030e0b;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #f2fff9;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             touch-action: manipulation;
         }
 
-        .font-romantic {
-            font-family: var(--font-serif);
-        }
-
-        /* Lienzo de fondo (estrellas, aurora boreal verde y partículas) */
-        #skyCanvas {
+        /* Lienzo de fondo: estrellas, aurora boreal verde y destellos */
+        #bg-canvas {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
-            display: block;
             z-index: 0;
+            pointer-events: none;
+            display: block;
         }
 
-        /* Efecto cristalino esmeralda nocturno */
-        .glass {
-            background: rgba(6, 26, 24, 0.56);
+        /* Contenedor principal en columna vertical estricta */
+        .app {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px 20px;
+            box-sizing: border-box;
+        }
+
+        /* =====================================================================
+           ENCABEZADO (BOTÓN MÚSICA | SALUDO | LUNA INTERACTIVA)
+           ===================================================================== */
+        .header {
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .glass-btn {
+            background: rgba(6, 28, 23, 0.58);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(110, 231, 183, 0.2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(110, 231, 183, 0.24);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+            color: #d1fae5;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
         }
 
-        .glass-card {
-            background: linear-gradient(150deg, rgba(7, 31, 28, 0.92), rgba(3, 15, 14, 0.96));
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(110, 231, 183, 0.28);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 36px rgba(16, 185, 129, 0.16);
-        }
-
-        /* Luna interactiva */
-        .moon-btn {
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-            filter: drop-shadow(0 0 18px rgba(209, 250, 229, 0.55));
-        }
-        .moon-btn:active {
+        .glass-btn:active {
             transform: scale(0.92);
         }
-        .moon-pulse {
-            animation: moonGlowPulse 1.6s ease-out;
-        }
-        @keyframes moonGlowPulse {
-            0% { filter: drop-shadow(0 0 18px rgba(209, 250, 229, 0.55)); transform: scale(1); }
-            35% { filter: drop-shadow(0 0 42px rgba(110, 231, 183, 0.95)); transform: scale(1.1); }
-            100% { filter: drop-shadow(0 0 18px rgba(209, 250, 229, 0.55)); transform: scale(1); }
+
+        .music-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 0;
         }
 
-        /* Animaciones del ramo SVG */
-        .bouquet-sway {
-            transform-origin: 200px 410px;
-            animation: gentleSway 7.5s ease-in-out infinite;
-        }
-        @keyframes gentleSway {
-            0%, 100% { transform: rotate(-1.3deg); }
-            50% { transform: rotate(1.5deg); }
+        .music-btn:hover {
+            background: rgba(16, 65, 52, 0.65);
         }
 
-        .stem-grow {
+        /* Barras animadas cuando suena el Jazz */
+        .eq-bars {
+            display: none;
+            align-items: flex-end;
+            gap: 2.5px;
+            height: 15px;
+        }
+
+        .music-btn.is-playing .music-icon {
+            display: none;
+        }
+
+        .music-btn.is-playing .eq-bars {
+            display: flex;
+        }
+
+        .eq-bar {
+            width: 2.5px;
+            height: 5px;
+            background: #5ef2b8;
+            border-radius: 99px;
+        }
+
+        .music-btn.is-playing .eq-bar:nth-child(1) { animation: eqBounce 0.85s ease-in-out infinite; }
+        .music-btn.is-playing .eq-bar:nth-child(2) { animation: eqBounce 0.65s ease-in-out 0.18s infinite; }
+        .music-btn.is-playing .eq-bar:nth-child(3) { animation: eqBounce 0.95s ease-in-out 0.32s infinite; }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 5px; }
+            50% { height: 15px; }
+        }
+
+        .header-center {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .greeting {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.25rem, 4.8vw, 1.85rem);
+            font-weight: 600;
+            line-height: 1.15;
+            white-space: nowrap;
+            color: #f2fff9;
+            text-shadow: 0 2px 14px rgba(16, 185, 129, 0.45);
+        }
+
+        .subtitle {
+            margin: 3px 0 0;
+            font-size: 0.78rem;
+            letter-spacing: 0.03em;
+            color: rgba(167, 243, 208, 0.78);
+            transition: opacity 0.6s ease;
+        }
+
+        /* Botón de Luna interactiva */
+        .moon-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 14px rgba(167, 243, 208, 0.65));
+            transition: transform 0.25s ease, filter 0.35s ease;
+        }
+
+        .moon-btn:active {
+            transform: scale(0.9);
+        }
+
+        .moon-btn.moon-pulse {
+            animation: moonPulseAnim 1.4s ease-out;
+        }
+
+        @keyframes moonPulseAnim {
+            0% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(167, 243, 208, 0.65)); }
+            35% { transform: scale(1.12); filter: drop-shadow(0 0 34px rgba(94, 242, 184, 0.98)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(167, 243, 208, 0.65)); }
+        }
+
+        /* =====================================================================
+           ÁREA DE MENSAJE ACTIVO
+           ===================================================================== */
+        .message-slot {
+            width: 100%;
+            max-width: 390px;
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin: 4px 0;
+        }
+
+        .message-pill {
+            width: 100%;
+            padding: 10px 18px;
+            border-radius: 18px;
+            background: rgba(5, 27, 22, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(94, 242, 184, 0.24);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .message-pill.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message-text {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: clamp(1.08rem, 4.1vw, 1.32rem);
+            line-height: 1.3;
+            color: #ecfdf5;
+        }
+
+        /* =====================================================================
+           ESCENARIO DEL RAMO SVG
+           ===================================================================== */
+        .bouquet-stage {
+            flex: 1 1 auto;
+            width: 100%;
+            max-width: 440px;
+            min-height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Animación de tallos */
+        .stem-path {
             stroke-dasharray: 420;
             stroke-dashoffset: 420;
-            animation: drawStem 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: growStem 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        @keyframes drawStem {
+
+        @keyframes growStem {
             to { stroke-dashoffset: 0; }
         }
 
-        .leaf-pop {
+        /* Animación de hojas */
+        .leaf-item {
             opacity: 0;
-            transform: scale(0.2);
-            transform-box: fill-box;
-            transform-origin: bottom center;
-            animation: bloomIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: fadeLeaf 1s ease-out forwards;
         }
 
-        /* Ancla fija en la punta del tallo: SIN transformaciones CSS para no sobrescribir translate(x,y) */
-        .flower-anchor {
-            cursor: pointer;
+        @keyframes fadeLeaf {
+            to { opacity: 1; }
         }
 
-        /* Grupo interno que recibe la animación de florecer y el rebote al tocar */
+        /* REGLA CRÍTICA DE FLORES:
+           .flower-anchor lleva transform="translate(X, Y)" y NUNCA se anima con CSS transform.
+           .flower-inner se anima SOLO con scale y opacity alrededor de 0px 0px. */
         .flower-inner {
-            transform-box: fill-box;
-            transform-origin: center;
+            transform-origin: 0px 0px;
             opacity: 0;
             transform: scale(0.01);
-            animation: bloomIn 1.15s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+            animation: bloomFlower 1.05s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
             transition: filter 0.3s ease;
         }
-        @keyframes bloomIn {
+
+        @keyframes bloomFlower {
+            from {
+                opacity: 0;
+                transform: scale(0.01);
+            }
             to {
                 opacity: 1;
                 transform: scale(1);
             }
         }
 
-        .flower-tapped .flower-inner {
-            filter: drop-shadow(0 0 14px rgba(110, 231, 183, 0.95)) brightness(1.14);
+        .flower-anchor.is-pulsing .flower-inner {
+            filter: drop-shadow(0 0 14px rgba(94, 242, 184, 0.95)) brightness(1.14);
         }
 
-        /* Transición suave de la píldora de mensajes */
-        .message-pill {
-            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        /* =====================================================================
+           PIE DE PÁGINA (6 PUNTOS DE PROGRESO + BOTÓN DE DEDICATORIA)
+           ===================================================================== */
+        .footer {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
         }
 
-        /* Modal de dedicatoria */
+        .progress-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(167, 243, 208, 0.24);
+            transition: background 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .progress-dot.is-found {
+            background: #5ef2b8;
+            transform: scale(1.25);
+            box-shadow: 0 0 10px #5ef2b8;
+        }
+
+        .dedication-btn {
+            padding: 10px 24px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #f2fff9;
+            border: 1px solid rgba(94, 242, 184, 0.34);
+        }
+
+        .dedication-btn .heart {
+            color: #5ef2b8;
+            font-size: 1rem;
+        }
+
+        /* =====================================================================
+           MODAL DE DEDICATORIA
+           ===================================================================== */
         .modal-backdrop {
-            transition: opacity 0.35s ease, visibility 0.35s ease;
-        }
-        .modal-card {
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-        }
-        .modal-hidden {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(2, 10, 8, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-        }
-        .modal-hidden .modal-card {
-            opacity: 0;
-            transform: translateY(22px) scale(0.95);
+            transition: opacity 0.32s ease, visibility 0.32s ease;
         }
 
-        /* Barras animadas del botón de música */
-        .eq-bar {
-            width: 2.5px;
-            background: #6ee7b7;
-            border-radius: 99px;
-            height: 6px;
-            transition: height 0.2s ease;
+        .modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
         }
-        .playing .eq-bar:nth-child(1) { animation: eqBounce 0.9s ease-in-out infinite; }
-        .playing .eq-bar:nth-child(2) { animation: eqBounce 0.7s ease-in-out 0.2s infinite; }
-        .playing .eq-bar:nth-child(3) { animation: eqBounce 1.0s ease-in-out 0.35s infinite; }
-        @keyframes eqBounce {
-            0%, 100% { height: 5px; }
-            50% { height: 15px; }
+
+        .modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 24px;
+            padding: 30px 26px 28px;
+            text-align: center;
+            background: linear-gradient(155deg, rgba(8, 36, 30, 0.94), rgba(3, 16, 13, 0.97));
+            border: 1px solid rgba(94, 242, 184, 0.3);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 36px rgba(16, 185, 129, 0.16);
+            transform: translateY(18px) scale(0.95);
+            opacity: 0;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+        }
+
+        .modal-backdrop.is-open .modal-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.07);
+            color: #a7f3d0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-close:active {
+            transform: scale(0.9);
+        }
+
+        .modal-title {
+            margin: 4px 0 12px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.9rem;
+            font-weight: 600;
+            color: #d1fae5;
+        }
+
+        .modal-divider {
+            width: 56px;
+            height: 1px;
+            margin: 0 auto 18px;
+            background: linear-gradient(90deg, transparent, rgba(94, 242, 184, 0.6), transparent);
+        }
+
+        .modal-body {
+            margin: 0;
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: rgba(242, 255, 249, 0.92);
         }
     </style>
 </head>
-<body class="relative text-emerald-50">
+<body>
 
-    <!-- Lienzo de fondo: estrellas, aurora boreal verde y partículas interactivas -->
-    <canvas id="skyCanvas"></canvas>
+    <!-- Lienzo de fondo con cielo estrellado, aurora boreal verde y destellos -->
+    <canvas id="bg-canvas"></canvas>
 
-    <!-- Capa de interfaz principal -->
-    <div class="relative z-10 flex flex-col justify-between w-full h-full px-4 py-4 sm:px-6 sm:py-6 pointer-events-none">
+    <!-- Aplicación principal en columna vertical -->
+    <div class="app">
 
-        <!-- Barra superior: botón de Jazz a la izquierda, saludo al centro, Luna interactiva a la derecha -->
-        <header class="relative flex items-start justify-between w-full max-w-lg mx-auto pt-1">
-
-            <!-- Botón de música Jazz (apagado por defecto) -->
-            <button id="musicBtn" aria-label="Activar o pausar melodía de jazz"
-                class="pointer-events-auto glass w-11 h-11 rounded-full flex items-center justify-center gap-0.5 text-emerald-200 hover:bg-emerald-900/50 active:scale-90 transition">
-                <svg id="musicOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+        <!-- ENCABEZADO -->
+        <header class="header">
+            <!-- Izquierda: Botón de Jazz (apagado por defecto) -->
+            <button id="music-btn" class="glass-btn music-btn" aria-label="Activar o pausar música jazz">
+                <svg class="music-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
                 </svg>
-                <div id="musicOnBars" class="hidden items-end gap-0.5 h-4">
+                <div class="eq-bars" aria-hidden="true">
                     <span class="eq-bar"></span>
                     <span class="eq-bar"></span>
                     <span class="eq-bar"></span>
                 </div>
             </button>
 
-            <!-- Saludo dinámico según la hora -->
-            <div class="text-center px-2 pt-1 flex-1">
-                <h1 id="greetingTitle" class="font-romantic text-3xl sm:text-4xl font-semibold tracking-wide text-emerald-50 drop-shadow-[0_2px_12px_rgba(16,185,129,0.4)]">
-                    Buenas noches, Luna
-                </h1>
-                <p id="hintSubtitle" class="text-xs sm:text-sm text-emerald-200/80 tracking-wide mt-1 transition-opacity duration-700">
-                    Toca cada flor o la luna
-                </p>
+            <!-- Centro: Saludo dinámico según la hora -->
+            <div class="header-center">
+                <h1 id="greeting-heading" class="greeting">Buenas noches, Luna</h1>
+                <p id="subtitle-text" class="subtitle">Toca cada flor o la luna</p>
             </div>
 
-            <!-- Luna interactiva en la esquina superior derecha -->
-            <button id="moonBtn" aria-label="Tocar la luna"
-                class="pointer-events-auto moon-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center focus:outline-none">
-                <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Derecha: Luna interactiva -->
+            <button id="moon-btn" class="moon-btn" aria-label="Tocar la luna">
+                <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
                     <defs>
-                        <radialGradient id="moonGrad" cx="35%" cy="35%" r="65%">
-                            <stop offset="0%" stop-color="#ffffff" />
-                            <stop offset="55%" stop-color="#e6fcf5" />
-                            <stop offset="85%" stop-color="#a7f3d0" />
-                            <stop offset="100%" stop-color="#6ee7b7" />
+                        <radialGradient id="moonGrad" cx="35%" cy="32%" r="68%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="55%" stop-color="#e6fcf5"/>
+                            <stop offset="85%" stop-color="#a7f3d0"/>
+                            <stop offset="100%" stop-color="#6ee7b7"/>
                         </radialGradient>
                     </defs>
-                    <circle cx="32" cy="32" r="24" fill="url(#moonGrad)" />
-                    <!-- Cráteres suaves para realismo -->
-                    <circle cx="24" cy="24" r="4.2" fill="#0d9488" opacity="0.14" />
-                    <circle cx="40" cy="21" r="2.8" fill="#0d9488" opacity="0.12" />
-                    <circle cx="37" cy="38" r="5.5" fill="#0d9488" opacity="0.13" />
-                    <circle cx="22" cy="40" r="2.5" fill="#0d9488" opacity="0.1" />
+                    <circle cx="32" cy="32" r="24" fill="url(#moonGrad)"/>
+                    <circle cx="24" cy="24" r="4.2" fill="#0d9488" opacity="0.16"/>
+                    <circle cx="40" cy="21" r="2.8" fill="#0d9488" opacity="0.13"/>
+                    <circle cx="38" cy="38" r="5.2" fill="#0d9488" opacity="0.14"/>
+                    <circle cx="22" cy="39" r="2.4" fill="#0d9488" opacity="0.11"/>
                 </svg>
             </button>
-        <!-- Zona central: Píldora de mensaje (espacio reservado) + Ramo SVG interactivo -->
-        <main class="flex-1 flex flex-col items-center justify-between w-full max-w-md mx-auto min-h-0 pt-2 pb-1">
+        </header>
 
-            <!-- Espacio reservado para la píldora de mensajes (nunca se encime sobre el subtítulo ni las flores) -->
-            <div class="w-full max-w-sm min-h-[76px] sm:min-h-[84px] flex items-center justify-center shrink-0">
-                <div id="messagePill" class="message-pill opacity-0 -translate-y-2 glass rounded-2xl px-5 py-2.5 w-full text-center">
-                    <p id="messageText" class="font-romantic italic text-lg sm:text-2xl leading-snug text-emerald-50"></p>
-                </div>
+        <!-- ZONA DE MENSAJE ACTIVO -->
+        <section class="message-slot" aria-live="polite">
+            <div id="message-pill" class="message-pill">
+                <p id="message-text" class="message-text"></p>
             </div>
+        </section>
 
-            <!-- Contenedor responsivo del Ramo SVG -->
-            <div class="relative w-full flex-1 flex items-end justify-center min-h-0 max-h-[54dvh]">
-                <svg id="bouquetSvg" viewBox="0 0 400 430" class="w-full h-full max-w-[380px] overflow-visible pointer-events-auto">
-                    <defs>
-                        <!-- Gradientes para tallos y hojas -->
-                        <linearGradient id="stemGrad" x1="0" y1="1" x2="0" y2="0">
-                            <stop offset="0%" stop-color="#064e3b" />
-                            <stop offset="60%" stop-color="#059669" />
-                            <stop offset="100%" stop-color="#34d399" />
-                        </linearGradient>
-                        <linearGradient id="leafGrad" x1="0" y1="1" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#042f2e" />
-                            <stop offset="55%" stop-color="#0f766e" />
-                            <stop offset="100%" stop-color="#10b981" />
-                        </linearGradient>
+        <!-- ESCENARIO DEL RAMO (6 FLORES: 2 ORQUÍDEAS, 2 ACAPULCOS, 2 ROSAS) -->
+        <main class="bouquet-stage">
+            <svg id="bouquet-svg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; max-height: 430px; display: block; overflow: visible;">
+                <defs>
+                    <!-- Gradientes de tallos, hojas y lazo -->
+                    <linearGradient id="stemGrad" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#064e3b"/>
+                        <stop offset="60%" stop-color="#059669"/>
+                        <stop offset="100%" stop-color="#34d399"/>
+                    </linearGradient>
+                    <linearGradient id="leafGrad" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#042f2e"/>
+                        <stop offset="55%" stop-color="#0f766e"/>
+                        <stop offset="100%" stop-color="#10b981"/>
+                    </linearGradient>
+                    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#5ef2b8"/>
+                        <stop offset="55%" stop-color="#10b981"/>
+                        <stop offset="100%" stop-color="#047857"/>
+                    </linearGradient>
 
-                        <!-- Gradientes para Orquídeas (blanco marfil con centro magenta/dorado) -->
-                        <radialGradient id="orchidPetal" cx="35%" cy="35%" r="70%">
-                            <stop offset="0%" stop-color="#ffffff" />
-                            <stop offset="72%" stop-color="#fdf6fb" />
-                            <stop offset="100%" stop-color="#f3d8f0" />
-                        </radialGradient>
-                        <linearGradient id="orchidLip" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#fbbf24" />
-                            <stop offset="48%" stop-color="#d946ef" />
-                            <stop offset="100%" stop-color="#86198f" />
-                        </linearGradient>
+                    <!-- Gradientes para Orquídeas Phalaenopsis -->
+                    <radialGradient id="orchidPetal" cx="38%" cy="35%" r="70%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="72%" stop-color="#fdf6fb"/>
+                        <stop offset="100%" stop-color="#f5d9ef"/>
+                    </radialGradient>
+                    <linearGradient id="orchidLip" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fbbf24"/>
+                        <stop offset="50%" stop-color="#ec4899"/>
+                        <stop offset="100%" stop-color="#9d174d"/>
+                    </linearGradient>
 
-                        <!-- Gradientes para Lirios Acapulco (rosa vibrante con bordes claros) -->
-                        <linearGradient id="acapulcoPetal" x1="0" y1="1" x2="0" y2="0">
-                            <stop offset="0%" stop-color="#9d174d" />
-                            <stop offset="30%" stop-color="#db2777" />
-                            <stop offset="75%" stop-color="#f472b6" />
-                            <stop offset="100%" stop-color="#fce7f3" />
-                        </linearGradient>
+                    <!-- Gradientes para Lirios Acapulco -->
+                    <linearGradient id="acapulcoPetal" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#9d174d"/>
+                        <stop offset="32%" stop-color="#db2777"/>
+                        <stop offset="75%" stop-color="#f472b6"/>
+                        <stop offset="100%" stop-color="#fdf2f8"/>
+                    </linearGradient>
 
-                        <!-- Gradientes para Rosas carmesí aterciopeladas -->
-                        <radialGradient id="roseOuter" cx="50%" cy="40%" r="60%">
-                            <stop offset="0%" stop-color="#e11d48" />
-                            <stop offset="70%" stop-color="#9f1239" />
-                            <stop offset="100%" stop-color="#4c0519" />
-                        </radialGradient>
-                        <radialGradient id="roseInner" cx="45%" cy="35%" r="60%">
-                            <stop offset="0%" stop-color="#fb7185" />
-                            <stop offset="55%" stop-color="#be123c" />
-                            <stop offset="100%" stop-color="#881337" />
-                        <!-- Tallos elegantes que crecen al cargar (cada punta coincide exactamente con su flower-anchor) -->
-                        <g fill="none" stroke="url(#stemGrad)" stroke-linecap="round">
-                            <!-- Orquídea 1 (134, 108) -->
-                            <path class="stem-grow" style="animation-delay: 0.05s;" d="M200 412 C192 345, 148 235, 134 108" stroke-width="4.2"/>
-                            <!-- Acapulco 1 (76, 198) -->
-                            <path class="stem-grow" style="animation-delay: 0.12s;" d="M200 412 C175 348, 114 272, 76 198" stroke-width="4"/>
-                            <!-- Rosa 1 (150, 264) -->
-                            <path class="stem-grow" style="animation-delay: 0.18s;" d="M200 412 C188 355, 162 308, 150 264" stroke-width="4.5"/>
-                            <!-- Orquídea 2 (266, 108) -->
-                            <path class="stem-grow" style="animation-delay: 0.24s;" d="M200 412 C208 345, 252 235, 266 108" stroke-width="4.2"/>
-                            <!-- Acapulco 2 (324, 198) -->
-                            <path class="stem-grow" style="animation-delay: 0.28s;" d="M200 412 C225 348, 286 272, 324 198" stroke-width="4"/>
-                            <!-- Rosa 2 (250, 264) -->
-                            <path class="stem-grow" style="animation-delay: 0.32s;" d="M200 412 C212 355, 238 308, 250 264" stroke-width="4.5"/>
-                        </g>
+                    <!-- Gradientes para Rosas carmesí -->
+                    <radialGradient id="roseOuter" cx="50%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#e11d48"/>
+                        <stop offset="68%" stop-color="#9f1239"/>
+                        <stop offset="100%" stop-color="#4c0519"/>
+                    </radialGradient>
+                    <radialGradient id="roseInner" cx="45%" cy="35%" r="60%">
+                        <stop offset="0%" stop-color="#fb7185"/>
+                        <stop offset="55%" stop-color="#be123c"/>
+                        <stop offset="100%" stop-color="#881337"/>
+                    </radialGradient>
+                </defs>
 
-                        <!-- Lazo que sujeta el ramo -->
-                        <g class="leaf-pop" style="animation-delay: 0.6s;">
-                            <path d="M180 352 Q200 362 220 352 L218 366 Q200 375 182 366 Z" fill="url(#ribbonGrad)" />
-                            <path d="M196 364 C178 380, 168 398, 174 410" stroke="#34d399" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
-                            <path d="M204 364 C222 380, 232 398, 226 410" stroke="#34d399" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
-                        </g>
+                <!-- 1. Hojas esmeralda frondosas detrás de los tallos -->
+                <g opacity="0.9">
+                    <path class="leaf-item" style="animation-delay: 0.15s;" d="M200 355 C140 315, 72 255, 58 190 C105 225, 165 280, 200 355 Z" fill="url(#leafGrad)"/>
+                    <path class="leaf-item" style="animation-delay: 0.22s;" d="M200 355 C260 315, 328 255, 342 190 C295 225, 235 280, 200 355 Z" fill="url(#leafGrad)"/>
+                    <path class="leaf-item" style="animation-delay: 0.28s;" d="M200 355 C155 280, 128 195, 132 128 C165 185, 188 265, 200 355 Z" fill="url(#leafGrad)" opacity="0.82"/>
+                    <path class="leaf-item" style="animation-delay: 0.34s;" d="M200 355 C245 280, 272 195, 268 128 C235 185, 212 265, 200 355 Z" fill="url(#leafGrad)" opacity="0.82"/>
+                    <path class="leaf-item" style="animation-delay: 0.40s;" d="M200 355 C145 340, 96 310, 82 265 C128 290, 170 318, 200 355 Z" fill="#065f46" opacity="0.85"/>
+                    <path class="leaf-item" style="animation-delay: 0.45s;" d="M200 355 C255 340, 304 310, 318 265 C272 290, 230 318, 200 355 Z" fill="#065f46" opacity="0.85"/>
+                </g>
 
-                        <!-- =========================================================
-                             FLOR 1 (index 0): ORQUÍDEA PHALAENOPSIS (Superior izquierda)
-                             ========================================================= -->
-                        <g id="flower-0" data-index="0" class="flower-anchor" transform="translate(134, 108)">
-                            <g class="flower-inner" style="animation-delay: 0.72s;">
-                                <g transform="rotate(-8)">
-                                    <ellipse cx="0" cy="-26" rx="14" ry="26" fill="url(#orchidPetal)" />
-                                    <ellipse cx="-22" cy="18" rx="13" ry="24" transform="rotate(-130 -22 18)" fill="url(#orchidPetal)" />
-                                    <ellipse cx="22" cy="18" rx="13" ry="24" transform="rotate(130 22 18)" fill="url(#orchidPetal)" />
-                                    <path d="M0 0 C-14 -28, -48 -24, -46 2 C-44 22, -16 20, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
-                                    <path d="M0 0 C14 -28, 48 -24, 46 2 C44 22, 16 20, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
-                                    <ellipse cx="-8" cy="4" rx="7" ry="4.5" transform="rotate(-25 -8 4)" fill="#fbbf24" />
-                                    <ellipse cx="8" cy="4" rx="7" ry="4.5" transform="rotate(25 8 4)" fill="#fbbf24" />
-                                    <path d="M0 -1 C9 4, 8 19, 0 23 C-8 19, -9 4, 0 -1 Z" fill="url(#orchidLip)" />
-                                    <circle cx="0" cy="-1" r="4" fill="#fef08a" />
-                                    <circle cx="0" cy="0" r="48" fill="transparent" />
-                                </g>
-                            </g>
-                        </g>
+                <!-- 2. Seis tallos curvos convergiendo en el punto de amarre (200, 355) -->
+                <g fill="none" stroke="url(#stemGrad)" stroke-linecap="round">
+                    <!-- Tallos hacia abajo desde el lazo -->
+                    <path class="stem-path" style="animation-delay: 0.05s;" d="M192 406 C195 385, 198 370, 200 355 C178 280, 145 190, 125 110" stroke-width="4.2"/>
+                    <path class="stem-path" style="animation-delay: 0.10s;" d="M208 406 C205 385, 202 370, 200 355 C222 280, 255 190, 275 110" stroke-width="4.2"/>
+                    <path class="stem-path" style="animation-delay: 0.15s;" d="M186 402 C192 382, 196 368, 200 355 C165 305, 122 250, 95 195" stroke-width="4"/>
+                    <path class="stem-path" style="animation-delay: 0.20s;" d="M214 402 C208 382, 204 368, 200 355 C235 305, 278 250, 305 195" stroke-width="4"/>
+                    <path class="stem-path" style="animation-delay: 0.25s;" d="M200 410 C200 385, 200 370, 200 355 C198 285, 200 215, 200 150" stroke-width="4.4"/>
+                    <path class="stem-path" style="animation-delay: 0.30s;" d="M200 408 C200 385, 200 370, 200 355 C200 315, 200 275, 200 235" stroke-width="4.4"/>
+                </g>
 
-                        <!-- =========================================================
-                             FLOR 2 (index 1): LIRIO ACAPULCO (Media izquierda)
-                             ========================================================= -->
-                        <g id="flower-1" data-index="1" class="flower-anchor" transform="translate(76, 198)">
-                            <g class="flower-inner" style="animation-delay: 0.88s;">
-                                <g transform="rotate(-16)">
-                                    <g fill="url(#acapulcoPetal)" stroke="#fbcfe8" stroke-width="0.7">
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(60)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(120)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(180)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(240)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(300)" />
-                                    </g>
-                                    <g fill="#701a45" opacity="0.75">
-                                        <circle cx="0" cy="-14" r="1.4"/><circle cx="-3" cy="-20" r="1.1"/><circle cx="3" cy="-19" r="1.1"/>
-                                        <circle cx="12" cy="-7" r="1.4"/><circle cx="17" cy="-10" r="1.1"/>
-                                        <circle cx="12" cy="7" r="1.4"/><circle cx="17" cy="10" r="1.1"/>
-                                        <circle cx="0" cy="14" r="1.4"/><circle cx="-3" cy="20" r="1.1"/>
-                                        <circle cx="-12" cy="7" r="1.4"/><circle cx="-17" cy="10" r="1.1"/>
-                                        <circle cx="-12" cy="-7" r="1.4"/><circle cx="-17" cy="-10" r="1.1"/>
-                                    </g>
-                                    <g stroke="#d9f99d" stroke-width="1.2" stroke-linecap="round">
-                                        <line x1="0" y1="0" x2="-10" y2="-16"/><line x1="0" y1="0" x2="10" y2="-16"/>
-                                        <line x1="0" y1="0" x2="-14" y2="6"/><line x1="0" y1="0" x2="14" y2="6"/>
-                                        <line x1="0" y1="0" x2="0" y2="16"/>
-                                    </g>
-                                    <g fill="#b45309">
-                                        <ellipse cx="-10" cy="-16" rx="2.5" ry="1.4" transform="rotate(-30 -10 -16)"/>
-                                        <ellipse cx="10" cy="-16" rx="2.5" ry="1.4" transform="rotate(30 10 -16)"/>
-                                        <ellipse cx="-14" cy="6" rx="2.5" ry="1.4" transform="rotate(20 -14 6)"/>
-                                        <ellipse cx="14" cy="6" rx="2.5" ry="1.4" transform="rotate(-20 14 6)"/>
-                                        <ellipse cx="0" cy="16" rx="2.5" ry="1.4"/>
-                                    </g>
-                                    <circle cx="0" cy="0" r="3.2" fill="#bef264" />
-                                    <circle cx="0" cy="0" r="50" fill="transparent" />
-                                </g>
-                            </g>
-                        </g>
+                <!-- 3. Moño / lazo de seda esmeralda en (200, 355) -->
+                <g class="leaf-item" style="animation-delay: 0.5s;">
+                    <!-- Lazos laterales del moño -->
+                    <path d="M196 355 C172 342, 162 362, 184 366 C191 367, 195 362, 198 358 Z" fill="url(#ribbonGrad)"/>
+                    <path d="M204 355 C228 342, 238 362, 216 366 C209 367, 205 362, 202 358 Z" fill="url(#ribbonGrad)"/>
+                    <!-- Cintas colgantes -->
+                    <path d="M196 360 C184 378, 174 394, 178 408" stroke="#5ef2b8" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M204 360 C216 378, 226 394, 222 408" stroke="#5ef2b8" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.88"/>
+                    <!-- Nudo central -->
+                    <rect x="191" y="349" width="18" height="13" rx="6" fill="url(#ribbonGrad)" stroke="#a7f3d0" stroke-width="0.8"/>
+                </g>
 
-                        <!-- =========================================================
-                             FLOR 3 (index 2): ROSA CARMESÍ (Inferior izquierda)
-                             ========================================================= -->
-                        <g id="flower-2" data-index="2" class="flower-anchor" transform="translate(150, 264)">
-                            <g class="flower-inner" style="animation-delay: 1.04s;">
-                                <g transform="rotate(-10)">
-                                    <path d="M-24 14 L-12 28 L0 20 L12 28 L24 14 Z" fill="#065f46" />
-                                    <circle cx="-14" cy="4" r="18" fill="url(#roseOuter)" />
-                                    <circle cx="14" cy="4" r="18" fill="url(#roseOuter)" />
-                                    <circle cx="0" cy="-12" r="19" fill="url(#roseOuter)" />
-                                    <circle cx="0" cy="12" r="17" fill="url(#roseOuter)" />
-                                    <path d="M-18 -2 C-16 -20, 16 -20, 18 -2 C16 14, -16 14, -18 -2 Z" fill="url(#roseInner)" />
-                                    <path d="M-13 4 C-14 -10, 12 -14, 14 2 C12 15, -10 15, -13 4 Z" fill="#e11d48" />
-                                    <path d="M-7 0 C-7 -9, 8 -9, 8 0 C8 7, -4 7, -4 1 C-4 -3, 3 -3, 3 0" fill="none" stroke="#fda4af" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
-                                    <circle cx="0" cy="0" r="42" fill="transparent" />
-                                </g>
-                            </g>
-                        </g>
-
-                        <!-- =========================================================
-                             FLOR 4 (index 3): ORQUÍDEA PHALAENOPSIS (Superior derecha)
-                             ========================================================= -->
-                        <g id="flower-3" data-index="3" class="flower-anchor" transform="translate(266, 108)">
-                            <g class="flower-inner" style="animation-delay: 1.18s;">
-                                <g transform="rotate(8)">
-                                    <ellipse cx="0" cy="-26" rx="14" ry="26" fill="url(#orchidPetal)" />
-                                    <ellipse cx="-22" cy="18" rx="13" ry="24" transform="rotate(-130 -22 18)" fill="url(#orchidPetal)" />
-                                    <ellipse cx="22" cy="18" rx="13" ry="24" transform="rotate(130 22 18)" fill="url(#orchidPetal)" />
-                                    <path d="M0 0 C-14 -28, -48 -24, -46 2 C-44 22, -16 20, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
-                                    <path d="M0 0 C14 -28, 48 -24, 46 2 C44 22, 16 20, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
-                                    <ellipse cx="-8" cy="4" rx="7" ry="4.5" transform="rotate(-25 -8 4)" fill="#fbbf24" />
-                                    <ellipse cx="8" cy="4" rx="7" ry="4.5" transform="rotate(25 8 4)" fill="#fbbf24" />
-                                    <path d="M0 -1 C9 4, 8 19, 0 23 C-8 19, -9 4, 0 -1 Z" fill="url(#orchidLip)" />
-                                    <circle cx="0" cy="-1" r="4" fill="#fef08a" />
-                                    <circle cx="0" cy="0" r="48" fill="transparent" />
-                                </g>
-                            </g>
-                        </g>
-
-                        <!-- =========================================================
-                             FLOR 5 (index 4): LIRIO ACAPULCO (Media derecha)
-                             ========================================================= -->
-                        <g id="flower-4" data-index="4" class="flower-anchor" transform="translate(324, 198)">
-                            <g class="flower-inner" style="animation-delay: 1.32s;">
-                                <g transform="rotate(16)">
-                                    <g fill="url(#acapulcoPetal)" stroke="#fbcfe8" stroke-width="0.7">
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(60)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(120)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(180)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(240)" />
-                                        <path d="M0 0 C-10 -18, -11 -40, 0 -52 C11 -40, 10 -18, 0 0 Z" transform="rotate(300)" />
-                                    </g>
-                                    <g fill="#701a45" opacity="0.75">
-                                        <circle cx="0" cy="-14" r="1.4"/><circle cx="-3" cy="-20" r="1.1"/><circle cx="3" cy="-19" r="1.1"/>
-                                        <circle cx="12" cy="-7" r="1.4"/><circle cx="17" cy="-10" r="1.1"/>
-                                        <circle cx="12" cy="7" r="1.4"/><circle cx="17" cy="10" r="1.1"/>
-                                        <circle cx="0" cy="14" r="1.4"/><circle cx="-3" cy="20" r="1.1"/>
-                                        <circle cx="-12" cy="7" r="1.4"/><circle cx="-17" cy="10" r="1.1"/>
-                                        <circle cx="-12" cy="-7" r="1.4"/><circle cx="-17" cy="-10" r="1.1"/>
-                                    </g>
-                                    <g stroke="#d9f99d" stroke-width="1.2" stroke-linecap="round">
-                                        <line x1="0" y1="0" x2="-10" y2="-16"/><line x1="0" y1="0" x2="10" y2="-16"/>
-                                        <line x1="0" y1="0" x2="-14" y2="6"/><line x1="0" y1="0" x2="14" y2="6"/>
-                                        <line x1="0" y1="0" x2="0" y2="16"/>
-                                    </g>
-                                    <g fill="#b45309">
-                                        <ellipse cx="-10" cy="-16" rx="2.5" ry="1.4" transform="rotate(-30 -10 -16)"/>
-                                        <ellipse cx="10" cy="-16" rx="2.5" ry="1.4" transform="rotate(30 10 -16)"/>
-                                        <ellipse cx="-14" cy="6" rx="2.5" ry="1.4" transform="rotate(20 -14 6)"/>
-                                        <ellipse cx="14" cy="6" rx="2.5" ry="1.4" transform="rotate(-20 14 6)"/>
-                                        <ellipse cx="0" cy="16" rx="2.5" ry="1.4"/>
-                                    </g>
-                                    <circle cx="0" cy="0" r="3.2" fill="#bef264" />
-                                    <circle cx="0" cy="0" r="50" fill="transparent" />
-                                </g>
-                            </g>
-                        </g>
-
-                        <!-- =========================================================
-                             FLOR 6 (index 5): ROSA CARMESÍ (Inferior derecha)
-                             ========================================================= -->
-                        <g id="flower-5" data-index="5" class="flower-anchor" transform="translate(250, 264)">
-                            <g class="flower-inner" style="animation-delay: 1.46s;">
-                                <g transform="rotate(12)">
-                                    <path d="M-24 14 L-12 28 L0 20 L12 28 L24 14 Z" fill="#065f46" />
-                                    <circle cx="-14" cy="4" r="18" fill="url(#roseOuter)" />
-                                    <circle cx="14" cy="4" r="18" fill="url(#roseOuter)" />
-                                    <circle cx="0" cy="-12" r="19" fill="url(#roseOuter)" />
-                                    <circle cx="0" cy="12" r="17" fill="url(#roseOuter)" />
-                                    <path d="M-18 -2 C-16 -20, 16 -20, 18 -2 C16 14, -16 14, -18 -2 Z" fill="url(#roseInner)" />
-                                    <path d="M-13 4 C-14 -10, 12 -14, 14 2 C12 15, -10 15, -13 4 Z" fill="#e11d48" />
-                                    <path d="M-7 0 C-7 -9, 8 -9, 8 0 C8 7, -4 7, -4 1 C-4 -3, 3 -3, 3 0" fill="none" stroke="#fda4af" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
-                                    <circle cx="0" cy="0" r="42" fill="transparent" />
-                                </g>
-                            </g>
-                        </g>
+                <!-- =============================================================
+                     FLOR 1 (index 0): ORQUÍDEA PHALAENOPSIS en (125, 110)
+                     ============================================================= -->
+                <g class="flower-anchor" data-index="0" transform="translate(125, 110)" style="cursor: pointer;">
+                    <g class="flower-inner" style="animation-delay: 0.55s;">
+                        <ellipse cx="0" cy="-24" rx="13" ry="24" fill="url(#orchidPetal)"/>
+                        <ellipse cx="-20" cy="17" rx="12" ry="22" transform="rotate(-130 -20 17)" fill="url(#orchidPetal)"/>
+                        <ellipse cx="20" cy="17" rx="12" ry="22" transform="rotate(130 20 17)" fill="url(#orchidPetal)"/>
+                        <path d="M0 0 C-13 -26, -44 -22, -42 2 C-40 20, -14 18, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
+                        <path d="M0 0 C13 -26, 44 -22, 42 2 C40 20, 14 18, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
+                        <ellipse cx="-7" cy="4" rx="6.5" ry="4" transform="rotate(-25 -7 4)" fill="#fbbf24"/>
+                        <ellipse cx="7" cy="4" rx="6.5" ry="4" transform="rotate(25 7 4)" fill="#fbbf24"/>
+                        <path d="M0 -1 C8 4, 7 18, 0 21 C-7 18, -8 4, 0 -1 Z" fill="url(#orchidLip)"/>
+                        <circle cx="0" cy="-1" r="3.6" fill="#fef08a"/>
+                        <circle cx="0" cy="0" r="42" fill="transparent"/>
                     </g>
-                </svg>
-            </div>
+                </g>
+
+                <!-- =============================================================
+                     FLOR 2 (index 1): ORQUÍDEA PHALAENOPSIS en (275, 110)
+                     ============================================================= -->
+                <g class="flower-anchor" data-index="1" transform="translate(275, 110)" style="cursor: pointer;">
+                    <g class="flower-inner" style="animation-delay: 0.70s;">
+                        <ellipse cx="0" cy="-24" rx="13" ry="24" fill="url(#orchidPetal)"/>
+                        <ellipse cx="-20" cy="17" rx="12" ry="22" transform="rotate(-130 -20 17)" fill="url(#orchidPetal)"/>
+                        <ellipse cx="20" cy="17" rx="12" ry="22" transform="rotate(130 20 17)" fill="url(#orchidPetal)"/>
+                        <path d="M0 0 C-13 -26, -44 -22, -42 2 C-40 20, -14 18, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
+                        <path d="M0 0 C13 -26, 44 -22, 42 2 C40 20, 14 18, 0 0 Z" fill="url(#orchidPetal)" stroke="#f3e8ff" stroke-width="0.8"/>
+                        <ellipse cx="-7" cy="4" rx="6.5" ry="4" transform="rotate(-25 -7 4)" fill="#fbbf24"/>
+                        <ellipse cx="7" cy="4" rx="6.5" ry="4" transform="rotate(25 7 4)" fill="#fbbf24"/>
+                        <path d="M0 -1 C8 4, 7 18, 0 21 C-7 18, -8 4, 0 -1 Z" fill="url(#orchidLip)"/>
+                        <circle cx="0" cy="-1" r="3.6" fill="#fef08a"/>
+                        <circle cx="0" cy="0" r="42" fill="transparent"/>
+                    </g>
+                </g>
+
+                <!-- =============================================================
+                     FLOR 3 (index 2): LIRIO ACAPULCO en (95, 195)
+                     ============================================================= -->
+                <g class="flower-anchor" data-index="2" transform="translate(95, 195)" style="cursor: pointer;">
+                    <g class="flower-inner" style="animation-delay: 0.85s;">
+                        <g fill="url(#acapulcoPetal)" stroke="#fbcfe8" stroke-width="0.7">
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(60)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(120)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(180)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(240)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(300)"/>
+                        </g>
+                        <!-- Franjas magenta centrales y motas oscuras -->
+                        <g fill="#701a45" opacity="0.78">
+                            <circle cx="0" cy="-13" r="1.3"/><circle cx="-2.5" cy="-18" r="1"/><circle cx="2.5" cy="-18" r="1"/>
+                            <circle cx="11" cy="-6" r="1.3"/><circle cx="15" cy="-9" r="1"/>
+                            <circle cx="11" cy="6" r="1.3"/><circle cx="15" cy="9" r="1"/>
+                            <circle cx="0" cy="13" r="1.3"/><circle cx="-2.5" cy="18" r="1"/>
+                            <circle cx="-11" cy="6" r="1.3"/><circle cx="-15" cy="9" r="1"/>
+                            <circle cx="-11" cy="-6" r="1.3"/><circle cx="-15" cy="-9" r="1"/>
+                        </g>
+                        <!-- Estambres dorados -->
+                        <g stroke="#fde68a" stroke-width="1.2" stroke-linecap="round">
+                            <line x1="0" y1="0" x2="-9" y2="-14"/><line x1="0" y1="0" x2="9" y2="-14"/>
+                            <line x1="0" y1="0" x2="-13" y2="5"/><line x1="0" y1="0" x2="13" y2="5"/>
+                            <line x1="0" y1="0" x2="0" y2="14"/>
+                        </g>
+                        <g fill="#d97706">
+                            <ellipse cx="-9" cy="-14" rx="2.4" ry="1.3" transform="rotate(-30 -9 -14)"/>
+                            <ellipse cx="9" cy="-14" rx="2.4" ry="1.3" transform="rotate(30 9 -14)"/>
+                            <ellipse cx="-13" cy="5" rx="2.4" ry="1.3" transform="rotate(20 -13 5)"/>
+                            <ellipse cx="13" cy="5" rx="2.4" ry="1.3" transform="rotate(-20 13 5)"/>
+                            <ellipse cx="0" cy="14" rx="2.4" ry="1.3"/>
+                        </g>
+                        <circle cx="0" cy="0" r="3" fill="#bef264"/>
+                        <circle cx="0" cy="0" r="42" fill="transparent"/>
+                    </g>
+                </g>
+
+                <!-- =============================================================
+                     FLOR 4 (index 3): LIRIO ACAPULCO en (305, 195)
+                     ============================================================= -->
+                <g class="flower-anchor" data-index="3" transform="translate(305, 195)" style="cursor: pointer;">
+                    <g class="flower-inner" style="animation-delay: 1.00s;">
+                        <g fill="url(#acapulcoPetal)" stroke="#fbcfe8" stroke-width="0.7">
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(60)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(120)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(180)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(240)"/>
+                            <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" transform="rotate(300)"/>
+                        </g>
+                        <g fill="#701a45" opacity="0.78">
+                            <circle cx="0" cy="-13" r="1.3"/><circle cx="-2.5" cy="-18" r="1"/><circle cx="2.5" cy="-18" r="1"/>
+                            <circle cx="11" cy="-6" r="1.3"/><circle cx="15" cy="-9" r="1"/>
+                            <circle cx="11" cy="6" r="1.3"/><circle cx="15" cy="9" r="1"/>
+                            <circle cx="0" cy="13" r="1.3"/><circle cx="-2.5" cy="18" r="1"/>
+                            <circle cx="-11" cy="6" r="1.3"/><circle cx="-15" cy="9" r="1"/>
+                            <circle cx="-11" cy="-6" r="1.3"/><circle cx="-15" cy="-9" r="1"/>
+                        </g>
+                        <g stroke="#fde68a" stroke-width="1.2" stroke-linecap="round">
+                            <line x1="0" y1="0" x2="-9" y2="-14"/><line x1="0" y1="0" x2="9" y2="-14"/>
+                            <line x1="0" y1="0" x2="-13" y2="5"/><line x1="0" y1="0" x2="13" y2="5"/>
+                            <line x1="0" y1="0" x2="0" y2="14"/>
+                        </g>
+                        <g fill="#d97706">
+                            <ellipse cx="-9" cy="-14" rx="2.4" ry="1.3" transform="rotate(-30 -9 -14)"/>
+                            <ellipse cx="9" cy="-14" rx="2.4" ry="1.3" transform="rotate(30 9 -14)"/>
+                            <ellipse cx="-13" cy="5" rx="2.4" ry="1.3" transform="rotate(20 -13 5)"/>
+                            <ellipse cx="13" cy="5" rx="2.4" ry="1.3" transform="rotate(-20 13 5)"/>
+                            <ellipse cx="0" cy="14" rx="2.4" ry="1.3"/>
+                        </g>
+                        <circle cx="0" cy="0" r="3" fill="#bef264"/>
+                        <circle cx="0" cy="0" r="42" fill="transparent"/>
+                    </g>
+                </g>
+
+                <!-- =============================================================
+                     FLOR 5 (index 4): ROSA CARMESÍ en (200, 150)
+                     ============================================================= -->
+                <g class="flower-anchor" data-index="4" transform="translate(200, 150)" style="cursor: pointer;">
+                    <g class="flower-inner" style="animation-delay: 1.15s;">
+                        <path d="M-22 12 L-11 26 L0 19 L11 26 L22 12 Z" fill="#065f46"/>
+                        <circle cx="-13" cy="4" r="17" fill="url(#roseOuter)"/>
+                        <circle cx="13" cy="4" r="17" fill="url(#roseOuter)"/>
+                        <circle cx="0" cy="-11" r="18" fill="url(#roseOuter)"/>
+                        <circle cx="0" cy="11" r="16" fill="url(#roseOuter)"/>
+                        <path d="M-17 -2 C-15 -19, 15 -19, 17 -2 C15 13, -15 13, -17 -2 Z" fill="url(#roseInner)"/>
+                        <path d="M-12 4 C-13 -9, 11 -13, 13 2 C11 14, -9 14, -12 4 Z" fill="#e11d48"/>
+                        <path d="M-6.5 0 C-6.5 -8, 7.5 -8, 7.5 0 C7.5 6.5, -3.5 6.5, -3.5 1 C-3.5 -2.5, 2.5 -2.5, 2.5 0" fill="none" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round" opacity="0.88"/>
+                        <circle cx="0" cy="0" r="42" fill="transparent"/>
+                    </g>
+                </g>
+
+                <!-- =============================================================
+                     FLOR 6 (index 5): ROSA CARMESÍ en (200, 235)
+                     ============================================================= -->
+                <g class="flower-anchor" data-index="5" transform="translate(200, 235)" style="cursor: pointer;">
+                    <g class="flower-inner" style="animation-delay: 1.30s;">
+                        <path d="M-22 12 L-11 26 L0 19 L11 26 L22 12 Z" fill="#065f46"/>
+                        <circle cx="-13" cy="4" r="17" fill="url(#roseOuter)"/>
+                        <circle cx="13" cy="4" r="17" fill="url(#roseOuter)"/>
+                        <circle cx="0" cy="-11" r="18" fill="url(#roseOuter)"/>
+                        <circle cx="0" cy="11" r="16" fill="url(#roseOuter)"/>
+                        <path d="M-17 -2 C-15 -19, 15 -19, 17 -2 C15 13, -15 13, -17 -2 Z" fill="url(#roseInner)"/>
+                        <path d="M-12 4 C-13 -9, 11 -13, 13 2 C11 14, -9 14, -12 4 Z" fill="#e11d48"/>
+                        <path d="M-6.5 0 C-6.5 -8, 7.5 -8, 7.5 0 C7.5 6.5, -3.5 6.5, -3.5 1 C-3.5 -2.5, 2.5 -2.5, 2.5 0" fill="none" stroke="#fda4af" stroke-width="1.9" stroke-linecap="round" opacity="0.88"/>
+                        <circle cx="0" cy="0" r="42" fill="transparent"/>
+                    </g>
+                </g>
+            </svg>
         </main>
 
-        <!-- Pie de página: 6 puntos de descubrimiento + botón discreto para la dedicatoria -->
-        <footer class="pointer-events-auto flex flex-col items-center gap-3 pb-1">
-            <!-- 6 puntitos sutiles que se iluminan al descubrir cada flor -->
-            <div id="discoveryDots" class="flex items-center gap-2" aria-label="Mensajes descubiertos">
-                <span class="dot w-2 h-2 rounded-full bg-emerald-200/25 transition-all duration-500"></span>
-                <span class="dot w-2 h-2 rounded-full bg-emerald-200/25 transition-all duration-500"></span>
-                <span class="dot w-2 h-2 rounded-full bg-emerald-200/25 transition-all duration-500"></span>
-                <span class="dot w-2 h-2 rounded-full bg-emerald-200/25 transition-all duration-500"></span>
-                <span class="dot w-2 h-2 rounded-full bg-emerald-200/25 transition-all duration-500"></span>
-                <span class="dot w-2 h-2 rounded-full bg-emerald-200/25 transition-all duration-500"></span>
+        <!-- PIE DE PÁGINA -->
+        <footer class="footer">
+            <!-- 6 puntitos de progreso (uno por cada flor) -->
+            <div class="progress-dots" aria-label="Flores descubiertas">
+                <span class="progress-dot" data-dot="0"></span>
+                <span class="progress-dot" data-dot="1"></span>
+                <span class="progress-dot" data-dot="2"></span>
+                <span class="progress-dot" data-dot="3"></span>
+                <span class="progress-dot" data-dot="4"></span>
+                <span class="progress-dot" data-dot="5"></span>
             </div>
 
-            <!-- Botón discreto para abrir la tarjeta desplegable -->
-            <button id="openCardBtn"
-                class="glass px-6 py-2.5 rounded-full text-sm sm:text-base font-medium text-emerald-50 tracking-wide flex items-center gap-2 hover:bg-emerald-900/50 active:scale-95 transition border border-emerald-300/30">
-                <svg class="w-4 h-4 text-emerald-300" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
-                </svg>
-                <span id="openCardLabel">Para ti, Luna</span>
+            <!-- Botón para abrir la tarjeta de dedicatoria -->
+            <button id="open-modal-btn" class="glass-btn dedication-btn">
+                <span class="heart" aria-hidden="true">♥</span>
+                <span>Para ti, Luna</span>
             </button>
         </footer>
     </div>
 
-    <!-- Modal de la tarjeta de dedicatoria -->
-    <div id="dedicationModal" class="modal-backdrop modal-hidden fixed inset-0 z-30 flex items-center justify-center p-5 bg-black/65 backdrop-blur-sm">
-        <div class="modal-card glass-card relative max-w-md w-full rounded-3xl p-7 sm:p-8 text-center">
-            <button id="closeCardBtn" aria-label="Cerrar tarjeta"
-                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 active:scale-90 transition flex items-center justify-center text-emerald-200/80">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-
-            <div class="mx-auto mb-4 w-11 h-11 rounded-full bg-emerald-400/15 border border-emerald-300/30 flex items-center justify-center text-emerald-300">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                </svg>
-            </div>
-
-            <h2 id="cardTitle" class="font-romantic text-3xl sm:text-4xl text-emerald-100 mb-3"></h2>
-            <div class="w-16 h-px bg-gradient-to-r from-transparent via-emerald-300/50 to-transparent mx-auto mb-5"></div>
-            <p id="cardBody" class="text-sm sm:text-base leading-relaxed text-emerald-50/90 mb-2"></p>
+    <!-- MODAL DE DEDICATORIA -->
+    <div id="dedication-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <button id="close-modal-btn" class="modal-close" aria-label="Cerrar dedicatoria">✕</button>
+            <h2 id="modal-title" class="modal-title">Para ti, Luna</h2>
+            <div class="modal-divider"></div>
+            <p id="modal-body" class="modal-body"></p>
         </div>
     </div>
 
     <script>
         /* =====================================================================
-           CONFIGURACIÓN PERSONALIZABLE
-           Edita aquí cualquier texto sin tocar el resto del código.
+           CONFIGURACIÓN CENTRALIZADA
            ===================================================================== */
         const CONFIG = {
-            nombre: "Luna",
-            saludos: {
-                manana: "Buenos días, Luna",   // 05:00 a 11:59
-                tarde:  "Buenas tardes, Luna", // 12:00 a 18:59
-                noche:  "Buenas noches, Luna"  // 19:00 a 04:59
+            greetings: {
+                morning: "Buenos días, Luna",   // 5 - 11
+                afternoon: "Buenas tardes, Luna", // 12 - 18
+                night: "Buenas noches, Luna"    // 19 - 4
             },
-            subtitulo: "Toca cada flor o la luna",
-            susurroLuna: "Brillas como tu nombre, Luna",
-            botonTarjeta: "Para ti, Luna",
-            tarjeta: {
-                titulo: "Para ti, Luna",
-                mensaje: "Luna, te obsequio estas flores con la intención de que sepas lo mucho que significas para mí. Debes saber que me encantas y que pienso en ti demasiado. Te quiero."
-            },
-            // Mensajes asignados a cada una de las 6 flores
-            mensajesFlores: [
-                "Eres mi primer pensamiento cada mañana.",                    // Orquídea 1
-                "Aún guardo en mi memoria la última vez que nos abrazamos.",  // Acapulco 1
-                "Cuidaré de tu cariño con amor.",                             // Rosa 1
-                "Estoy feliz por haberte conocido.",                          // Orquídea 2
-                "Sueño contigo y siempre añoro volver a verte.",              // Acapulco 2
-                "Me gustas, Luna. Hice esto para recordártelo."               // Rosa 2
+            moonMessage: "Brillas como tu nombre, Luna",
+            dedicationTitle: "Para ti, Luna",
+            dedicationText: "Luna, te obsequio estas flores con la intención de que sepas lo mucho que significas para mí. Debes saber que me encantas y que pienso en ti demasiado. Te quiero.",
+            flowerMessages: [
+                "Eres mi primer pensamiento cada mañana.",                   // 0: Orquídea izquierda
+                "Sueño contigo y siempre añoro volver a verte.",             // 1: Orquídea derecha
+                "Aún guardo en mi memoria la última vez que nos abrazamos.", // 2: Acapulco izquierdo
+                "Estoy feliz por haberte conocido",                          // 3: Acapulco derecho
+                "Cuidaré de tu cariño con amor",                             // 4: Rosa superior
+                "Me gustas, Luna. Hice esto para recordártelo."              // 5: Rosa inferior
             ]
         };
 
         /* =====================================================================
-           1. SALUDO DINÁMICO SEGÚN LA HORA Y TEXTOS INICIALES
+           1. SALUDO DINÁMICO Y TEXTOS INICIALES
            ===================================================================== */
-        function getTimeGreeting() {
+        function setDynamicGreeting() {
             const hour = new Date().getHours();
-            if (hour >= 5 && hour < 12) return CONFIG.saludos.manana;
-            if (hour >= 12 && hour < 19) return CONFIG.saludos.tarde;
-            return CONFIG.saludos.noche;
+            let text = CONFIG.greetings.night;
+            if (hour >= 5 && hour <= 11) {
+                text = CONFIG.greetings.morning;
+            } else if (hour >= 12 && hour <= 18) {
+                text = CONFIG.greetings.afternoon;
+            }
+            document.getElementById('greeting-heading').textContent = text;
         }
 
-        document.getElementById('greetingTitle').textContent = getTimeGreeting();
-        document.getElementById('hintSubtitle').textContent = CONFIG.subtitulo;
-        document.getElementById('openCardLabel').textContent = CONFIG.botonTarjeta;
-        document.getElementById('cardTitle').textContent = CONFIG.tarjeta.titulo;
-        document.getElementById('cardBody').textContent = CONFIG.tarjeta.mensaje;
+        setDynamicGreeting();
+        document.getElementById('modal-title').textContent = CONFIG.dedicationTitle;
+        document.getElementById('modal-body').textContent = CONFIG.dedicationText;
 
         /* =====================================================================
-           2. LIENZO: ESTRELLAS, AURORA BOREAL VERDE Y PARTÍCULAS TÁCTILES
+           2. LIENZO DE FONDO: ESTRELLAS, AURORA BOREAL VERDE Y DESTELLOS
            ===================================================================== */
-        const canvas = document.getElementById('skyCanvas');
+        const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
 
         let width = window.innerWidth;
         let height = window.innerHeight;
         let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
         let stars = [];
-        let particles = [];
-        let auroraBoost = 0; // Se intensifica al tocar la luna
+        let sparkles = [];
+        let auroraBoost = 0;
 
         function resizeCanvas() {
             width = window.innerWidth;
@@ -576,47 +827,46 @@
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            stars = Array.from({ length: 85 }, () => ({
+            stars = Array.from({ length: 80 }, () => ({
                 x: Math.random() * width,
-                y: Math.random() * height * 0.85,
+                y: Math.random() * height * 0.88,
                 r: Math.random() * 1.4 + 0.35,
                 phase: Math.random() * Math.PI * 2,
-                speed: 0.0012 + Math.random() * 0.0022
+                speed: 0.001 + Math.random() * 0.0022
             }));
         }
 
-        // Dibuja cortinas fluidas de aurora boreal verde
         function drawAurora(time) {
-            const t = time * 0.00045;
-            const boost = 1 + auroraBoost * 0.85;
+            const t = time * 0.00042;
+            const boost = 1 + auroraBoost * 0.9;
 
-            const ribbons = [
-                { yBase: height * 0.22, amp: 38, freq: 0.0045, speed: 1.0, h: height * 0.34, color: [16, 185, 129], alpha: 0.24 * boost },
-                { yBase: height * 0.30, amp: 46, freq: 0.0035, speed: -0.75, h: height * 0.30, color: [110, 231, 183], alpha: 0.16 * boost },
-                { yBase: height * 0.16, amp: 30, freq: 0.0055, speed: 1.3, h: height * 0.28, color: [13, 148, 136], alpha: 0.22 * boost }
+            const waves = [
+                { yBase: height * 0.20, amp: 36, freq: 0.0044, speed: 1.0, h: height * 0.34, rgb: [16, 185, 129], alpha: 0.24 * boost },
+                { yBase: height * 0.29, amp: 44, freq: 0.0034, speed: -0.75, h: height * 0.30, rgb: [94, 242, 184], alpha: 0.16 * boost },
+                { yBase: height * 0.15, amp: 28, freq: 0.0052, speed: 1.25, h: height * 0.28, rgb: [13, 148, 136], alpha: 0.22 * boost }
             ];
 
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
 
-            ribbons.forEach((rb, idx) => {
-                const grad = ctx.createLinearGradient(0, rb.yBase - 40, 0, rb.yBase + rb.h);
-                grad.addColorStop(0, `rgba(${rb.color[0]}, ${rb.color[1]}, ${rb.color[2]}, 0)`);
-                grad.addColorStop(0.35, `rgba(${rb.color[0]}, ${rb.color[1]}, ${rb.color[2]}, ${Math.min(0.45, rb.alpha)})`);
-                grad.addColorStop(1, `rgba(${rb.color[0]}, ${rb.color[1]}, ${rb.color[2]}, 0)`);
+            waves.forEach((w, idx) => {
+                const grad = ctx.createLinearGradient(0, w.yBase - 35, 0, w.yBase + w.h);
+                grad.addColorStop(0, `rgba(${w.rgb[0]}, ${w.rgb[1]}, ${w.rgb[2]}, 0)`);
+                grad.addColorStop(0.35, `rgba(${w.rgb[0]}, ${w.rgb[1]}, ${w.rgb[2]}, ${Math.min(0.48, w.alpha)})`);
+                grad.addColorStop(1, `rgba(${w.rgb[0]}, ${w.rgb[1]}, ${w.rgb[2]}, 0)`);
 
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.moveTo(0, rb.yBase + rb.h);
+                ctx.moveTo(0, w.yBase + w.h);
 
-                const step = Math.max(24, width / 18);
+                const step = Math.max(22, width / 18);
                 for (let x = 0; x <= width + step; x += step) {
-                    const wave1 = Math.sin(x * rb.freq + t * rb.speed + idx * 2.1) * rb.amp;
-                    const wave2 = Math.cos(x * rb.freq * 0.55 - t * 0.6 + idx) * (rb.amp * 0.45);
-                    ctx.lineTo(x, rb.yBase + wave1 + wave2);
+                    const y1 = Math.sin(x * w.freq + t * w.speed + idx * 2.1) * w.amp;
+                    const y2 = Math.cos(x * w.freq * 0.55 - t * 0.65 + idx) * (w.amp * 0.45);
+                    ctx.lineTo(x, w.yBase + y1 + y2);
                 }
 
-                ctx.lineTo(width, rb.yBase + rb.h);
+                ctx.lineTo(width, w.yBase + w.h);
                 ctx.closePath();
                 ctx.fill();
             });
@@ -624,63 +874,40 @@
             ctx.restore();
         }
 
-        // Genera destellos esmeralda/plata y pétalos opcionales
-        function spawnParticles(x, y, mode = 'sky') {
+        function spawnSparkles(x, y, mode = 'sky') {
             const count = mode === 'moon' ? 24 : mode === 'flower' ? 16 : 12;
+            const colors = mode === 'flower'
+                ? ['#5ef2b8', '#fde68a', '#fbcfe8', '#ffffff']
+                : ['#5ef2b8', '#a7f3d0', '#e2e8f0', '#ffffff'];
 
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 0.6 + Math.random() * (mode === 'moon' ? 2.6 : 1.9);
-                const palette = mode === 'flower'
-                    ? ['#6ee7b7', '#fde68a', '#fbcfe8', '#ffffff']
-                    : ['#6ee7b7', '#34d399', '#e2e8f0', '#ffffff'];
-
-                particles.push({
-                    type: 'spark',
+                const speed = 0.55 + Math.random() * (mode === 'moon' ? 2.5 : 1.85);
+                sparkles.push({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed - 0.35,
-                    size: 1.4 + Math.random() * 2.4,
+                    size: 1.4 + Math.random() * 2.3,
                     life: 1,
                     decay: 0.014 + Math.random() * 0.014,
-                    color: palette[Math.floor(Math.random() * palette.length)]
+                    color: colors[Math.floor(Math.random() * colors.length)]
                 });
-            }
-
-            if (mode === 'flower') {
-                const petalColors = ['#fbcfe8', '#fda4af', '#fdf4ff', '#a7f3d0'];
-                for (let i = 0; i < 4; i++) {
-                    particles.push({
-                        type: 'petal',
-                        x: x + (Math.random() - 0.5) * 18,
-                        y: y + (Math.random() - 0.5) * 18,
-                        vx: (Math.random() - 0.5) * 1.1,
-                        vy: -0.7 - Math.random() * 0.8,
-                        size: 4.5 + Math.random() * 4,
-                        rot: Math.random() * Math.PI * 2,
-                        vRot: (Math.random() - 0.5) * 0.07,
-                        life: 1,
-                        decay: 0.009 + Math.random() * 0.005,
-                        color: petalColors[Math.floor(Math.random() * petalColors.length)]
-                    });
-                }
             }
         }
 
-        function renderSky(now) {
-            // Fondo nocturno profundo
+        function renderBackground(now) {
             const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-            bgGrad.addColorStop(0, '#020908');
-            bgGrad.addColorStop(0.55, '#041715');
-            bgGrad.addColorStop(1, '#020b0a');
+            bgGrad.addColorStop(0, '#020a08');
+            bgGrad.addColorStop(0.55, '#041814');
+            bgGrad.addColorStop(1, '#020b09');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, width, height);
 
             // Estrellas parpadeantes
             stars.forEach((s) => {
-                const alpha = 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(now * s.speed + s.phase));
-                ctx.fillStyle = `rgba(236, 253, 245, ${alpha})`;
+                const alpha = 0.22 + 0.68 * (0.5 + 0.5 * Math.sin(now * s.speed + s.phase));
+                ctx.fillStyle = `rgba(240, 255, 248, ${alpha})`;
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 ctx.fill();
@@ -692,206 +919,180 @@
             }
             drawAurora(now);
 
-            // Partículas interactivas
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
+            // Destellos flotantes
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const p = sparkles[i];
                 p.x += p.vx;
                 p.y += p.vy;
                 p.life -= p.decay;
 
                 if (p.life <= 0) {
-                    particles.splice(i, 1);
+                    sparkles.splice(i, 1);
                     continue;
                 }
 
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, p.life);
-                if (p.type === 'spark') {
-                    ctx.fillStyle = p.color;
-                    ctx.shadowColor = p.color;
-                    ctx.shadowBlur = 8;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    p.rot += p.vRot;
-                    p.vy += 0.014;
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.restore();
             }
 
-            requestAnimationFrame(renderSky);
+            requestAnimationFrame(renderBackground);
         }
 
         /* =====================================================================
-           3. INTERACTIVIDAD: FLORES, LUNA, PANTALLA Y TARJETA DESPLEGABLE
+           3. INTERACCIONES: FLORES, LUNA, FONDO Y MODAL
            ===================================================================== */
-        const messagePill = document.getElementById('messagePill');
-        const messageText = document.getElementById('messageText');
-        const hintSubtitle = document.getElementById('hintSubtitle');
-        const dots = document.querySelectorAll('#discoveryDots .dot');
-        const moonBtn = document.getElementById('moonBtn');
+        const messagePill = document.getElementById('message-pill');
+        const messageText = document.getElementById('message-text');
+        const subtitleText = document.getElementById('subtitle-text');
+        const moonBtn = document.getElementById('moon-btn');
+        const dots = document.querySelectorAll('.progress-dot');
 
-        let interactionCount = 0;
-        const discovered = new Set();
+        const discoveredFlowers = new Set();
+        let tapCount = 0;
 
         function showMessage(text) {
-            interactionCount++;
-            if (interactionCount >= 3) {
-                hintSubtitle.style.opacity = '0.28';
+            tapCount++;
+            if (tapCount >= 3) {
+                subtitleText.style.opacity = '0.35';
             }
 
-            messagePill.style.opacity = '0';
-            messagePill.style.transform = 'translateY(-6px)';
-
+            messagePill.classList.remove('is-visible');
             setTimeout(() => {
                 messageText.textContent = `“${text}”`;
-                messagePill.style.opacity = '1';
-                messagePill.style.transform = 'translateY(0)';
-            }, 180);
+                messagePill.classList.add('is-visible');
+            }, 140);
         }
 
-        // Eventos en cada una de las 6 flores
+        // Tocar cada flor
         document.querySelectorAll('.flower-anchor').forEach((flowerEl) => {
             flowerEl.addEventListener('pointerdown', (e) => {
                 e.stopPropagation();
                 const idx = Number(flowerEl.dataset.index);
 
-                // Brillo temporal en la flor tocada
-                flowerEl.classList.add('flower-tapped');
-                setTimeout(() => flowerEl.classList.remove('flower-tapped'), 650);
+                flowerEl.classList.add('is-pulsing');
+                setTimeout(() => flowerEl.classList.remove('is-pulsing'), 600);
 
-                // Iluminar su punto de descubrimiento
-                if (!discovered.has(idx) && dots[idx]) {
-                    discovered.add(idx);
-                    dots[idx].classList.remove('bg-emerald-200/25');
-                    dots[idx].classList.add('bg-emerald-300', 'scale-125', 'shadow-[0_0_8px_#6ee7b7]');
+                if (!discoveredFlowers.has(idx) && dots[idx]) {
+                    discoveredFlowers.add(idx);
+                    dots[idx].classList.add('is-found');
                 }
 
-                spawnParticles(e.clientX, e.clientY, 'flower');
-                showMessage(CONFIG.mensajesFlores[idx]);
+                spawnSparkles(e.clientX, e.clientY, 'flower');
+                showMessage(CONFIG.flowerMessages[idx]);
             });
         });
 
-        // Evento en la Luna
+        // Tocar la Luna
         moonBtn.addEventListener('pointerdown', (e) => {
             e.stopPropagation();
             auroraBoost = 1;
             moonBtn.classList.remove('moon-pulse');
-            void moonBtn.offsetWidth; // Reiniciar animación
+            void moonBtn.offsetWidth;
             moonBtn.classList.add('moon-pulse');
 
             const rect = moonBtn.getBoundingClientRect();
-            spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 'moon');
-            showMessage(CONFIG.susurroLuna);
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 'moon');
+            showMessage(CONFIG.moonMessage);
         });
 
-        // Destellos al tocar cualquier parte del fondo
+        // Tocar cualquier parte libre de la pantalla
         document.body.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('button') || e.target.closest('#dedicationModal') || e.target.closest('.flower-anchor')) {
+            if (e.target.closest('button') || e.target.closest('.flower-anchor') || e.target.closest('.modal-card')) {
                 return;
             }
-            spawnParticles(e.clientX, e.clientY, 'sky');
+            spawnSparkles(e.clientX, e.clientY, 'sky');
         });
 
         // Modal de dedicatoria
-        const dedicationModal = document.getElementById('dedicationModal');
-        document.getElementById('openCardBtn').addEventListener('click', () => {
-            dedicationModal.classList.remove('modal-hidden');
+        const modal = document.getElementById('dedication-modal');
+        document.getElementById('open-modal-btn').addEventListener('click', () => {
+            modal.classList.add('is-open');
         });
-        document.getElementById('closeCardBtn').addEventListener('click', () => {
-            dedicationModal.classList.add('modal-hidden');
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            modal.classList.remove('is-open');
         });
-        dedicationModal.addEventListener('click', (e) => {
-            if (e.target === dedicationModal) {
-                dedicationModal.classList.add('modal-hidden');
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('is-open');
             }
         });
 
         /* =====================================================================
-           4. MELODÍA SUAVE DE JAZZ (WEB AUDIO API — FENDER RHODES NOCTURNO)
-           Sin archivos externos; compatible con Android Chrome al tocar el botón.
+           4. MÚSICA JAZZ SUAVE (WEB AUDIO API — PIANO ELÉCTRICO RHODES)
            ===================================================================== */
-        const musicBtn = document.getElementById('musicBtn');
-        const musicOffIcon = document.getElementById('musicOffIcon');
-        const musicOnBars = document.getElementById('musicOnBars');
-
+        const musicBtn = document.getElementById('music-btn');
         let audioCtx = null;
         let masterGain = null;
         let delayNode = null;
         let isPlaying = false;
-        let jazzTimer = null;
-        let barIndex = 0;
+        let loopTimer = null;
+        let chordIdx = 0;
 
-        // Progresión romántica de jazz lento (~68 BPM): Dm9 -> G13 -> Cmaj9 -> A7b9 -> Dm9 -> G13 -> Cmaj9 -> Am9
-        const JAZZ_BARS = [
-            { chord: [146.83, 261.63, 329.63, 349.23, 440.00], melody: [{ beat: 1.5, freq: 523.25 }, { beat: 3.0, freq: 587.33 }] }, // Dm9
-            { chord: [196.00, 246.94, 329.63, 349.23, 440.00], melody: [{ beat: 1.0, freq: 659.25 }, { beat: 2.75, freq: 587.33 }] }, // G13
-            { chord: [130.81, 246.94, 293.66, 329.63, 392.00], melody: [{ beat: 0.5, freq: 493.88 }, { beat: 2.5, freq: 523.25 }] }, // Cmaj9
-            { chord: [110.00, 220.00, 277.18, 329.63, 349.23], melody: [{ beat: 1.5, freq: 440.00 }, { beat: 3.25, freq: 493.88 }] }, // A7b9
-            { chord: [146.83, 261.63, 329.63, 349.23, 440.00], melody: [{ beat: 1.0, freq: 587.33 }, { beat: 2.5, freq: 659.25 }] }, // Dm9
-            { chord: [196.00, 246.94, 329.63, 349.23, 440.00], melody: [{ beat: 1.5, freq: 783.99 }, { beat: 3.0, freq: 659.25 }] }, // G13
-            { chord: [130.81, 246.94, 293.66, 329.63, 392.00], melody: [{ beat: 1.0, freq: 587.33 }, { beat: 2.5, freq: 523.25 }] }, // Cmaj9
-            { chord: [110.00, 246.94, 261.63, 329.63, 392.00], melody: [{ beat: 1.5, freq: 493.88 }, { beat: 3.0, freq: 440.00 }] }  // Am9
+        // Progresión cálida de jazz balada: Fmaj9 -> Em7 -> Dm9 -> G13 -> Cmaj9
+        const JAZZ_PROGRESSION = [
+            { chord: [174.61, 261.63, 329.63, 392.00, 440.00], melody: [{ beat: 1.2, freq: 523.25 }, { beat: 2.8, freq: 659.25 }] }, // Fmaj9
+            { chord: [164.81, 246.94, 293.66, 392.00, 493.88], melody: [{ beat: 1.0, freq: 587.33 }, { beat: 2.6, freq: 523.25 }] }, // Em7
+            { chord: [146.83, 261.63, 329.63, 349.23, 440.00], melody: [{ beat: 1.4, freq: 523.25 }, { beat: 3.0, freq: 587.33 }] }, // Dm9
+            { chord: [196.00, 246.94, 329.63, 349.23, 440.00], melody: [{ beat: 1.0, freq: 659.25 }, { beat: 2.8, freq: 587.33 }] }, // G13
+            { chord: [130.81, 246.94, 293.66, 329.63, 392.00], melody: [{ beat: 0.8, freq: 493.88 }, { beat: 2.4, freq: 523.25 }] }  // Cmaj9
         ];
 
-        function initAudio() {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContextClass();
+        function setupAudio() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioCtx();
 
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.28;
+            masterGain.gain.value = 0.26;
 
-            // Eco suave tipo sala nocturna
             delayNode = audioCtx.createDelay(1.0);
-            delayNode.delayTime.value = 0.36;
-            const feedback = audioCtx.createGain();
-            feedback.gain.value = 0.28;
-            const delayFilter = audioCtx.createBiquadFilter();
-            delayFilter.type = 'lowpass';
-            delayFilter.frequency.value = 1400;
+            delayNode.delayTime.value = 0.35;
 
-            delayNode.connect(delayFilter);
-            delayFilter.connect(feedback);
+            const feedback = audioCtx.createGain();
+            feedback.gain.value = 0.26;
+
+            const lowpass = audioCtx.createBiquadFilter();
+            lowpass.type = 'lowpass';
+            lowpass.frequency.value = 1300;
+
+            delayNode.connect(lowpass);
+            lowpass.connect(feedback);
             feedback.connect(delayNode);
 
             masterGain.connect(audioCtx.destination);
-            delayFilter.connect(masterGain);
+            lowpass.connect(masterGain);
         }
 
-        // Sintetiza una nota cálida estilo Fender Rhodes
-        function playRhodesNote(freq, startTime, duration, velocity = 0.16) {
+        function playRhodes(freq, startTime, duration, volume = 0.14) {
             if (!audioCtx || !isPlaying) return;
 
             const osc1 = audioCtx.createOscillator();
             const osc2 = audioCtx.createOscillator();
+            const osc2Gain = audioCtx.createGain();
             const filter = audioCtx.createBiquadFilter();
             const env = audioCtx.createGain();
 
             osc1.type = 'sine';
             osc1.frequency.setValueAtTime(freq, startTime);
 
-            // Segundo armónico suave para calidez de piano eléctrico
             osc2.type = 'triangle';
             osc2.frequency.setValueAtTime(freq * 2, startTime);
-
-            const osc2Gain = audioCtx.createGain();
-            osc2Gain.gain.setValueAtTime(0.12, startTime);
-            osc2Gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.45);
+            osc2Gain.gain.setValueAtTime(0.11, startTime);
+            osc2Gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
 
             filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(1600, startTime);
-            filter.frequency.exponentialRampToValueAtTime(650, startTime + duration);
+            filter.frequency.setValueAtTime(1450, startTime);
+            filter.frequency.exponentialRampToValueAtTime(600, startTime + duration);
 
             env.gain.setValueAtTime(0.0001, startTime);
-            env.gain.linearRampToValueAtTime(velocity, startTime + 0.045);
-            env.gain.exponentialRampToValueAtTime(velocity * 0.45, startTime + duration * 0.45);
+            env.gain.linearRampToValueAtTime(volume, startTime + 0.045);
+            env.gain.exponentialRampToValueAtTime(volume * 0.45, startTime + duration * 0.45);
             env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
             osc1.connect(filter);
@@ -908,60 +1109,47 @@
             osc2.stop(startTime + duration + 0.05);
         }
 
-        function scheduleJazzBar() {
+        function scheduleNextBar() {
             if (!isPlaying || !audioCtx) return;
 
-            const beatDur = 60 / 68; // ~68 BPM
+            const beatDur = 60 / 66; // ~66 BPM
             const barDur = beatDur * 4;
             const now = audioCtx.currentTime + 0.06;
-            const bar = JAZZ_BARS[barIndex % JAZZ_BARS.length];
+            const bar = JAZZ_PROGRESSION[chordIdx % JAZZ_PROGRESSION.length];
 
-            // Acorde arpegiado suavemente
-            bar.chord.forEach((freq, idx) => {
-                playRhodesNote(freq, now + idx * 0.075, barDur * 0.96, idx === 0 ? 0.16 : 0.1);
+            bar.chord.forEach((freq, i) => {
+                playRhodes(freq, now + i * 0.08, barDur * 0.96, i === 0 ? 0.15 : 0.095);
             });
 
-            // Melodía lírica en el registro agudo
             bar.melody.forEach((note) => {
-                playRhodesNote(note.freq, now + note.beat * beatDur, beatDur * 2.1, 0.12);
+                playRhodes(note.freq, now + note.beat * beatDur, beatDur * 2.0, 0.11);
             });
 
-            barIndex++;
-            jazzTimer = setTimeout(scheduleJazzBar, barDur * 1000);
+            chordIdx++;
+            loopTimer = setTimeout(scheduleNextBar, barDur * 1000);
         }
 
-        function toggleJazz() {
-            if (!audioCtx) initAudio();
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+        musicBtn.addEventListener('click', () => {
+            if (!audioCtx) setupAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
 
             isPlaying = !isPlaying;
+            musicBtn.classList.toggle('is-playing', isPlaying);
 
             if (isPlaying) {
-                musicOffIcon.classList.add('hidden');
-                musicOnBars.classList.remove('hidden');
-                musicOnBars.classList.add('flex');
-                musicBtn.classList.add('playing');
-                scheduleJazzBar();
+                scheduleNextBar();
             } else {
-                clearTimeout(jazzTimer);
-                musicOffIcon.classList.remove('hidden');
-                musicOnBars.classList.add('hidden');
-                musicOnBars.classList.remove('flex');
-                musicBtn.classList.remove('playing');
+                clearTimeout(loopTimer);
             }
-        }
-
-        musicBtn.addEventListener('click', toggleJazz);
+        });
 
         /* =====================================================================
-           5. INICIALIZACIÓN
+           5. ARRANQUE
            ===================================================================== */
         window.addEventListener('resize', resizeCanvas);
         window.onload = function () {
             resizeCanvas();
-            requestAnimationFrame(renderSky);
+            requestAnimationFrame(renderBackground);
         };
     </script>
 </body>
